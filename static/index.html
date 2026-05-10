@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>АСУ — Кредитный анализ населения РБ</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0a0a0f;--s1:#12121a;--s2:#1a1a26;--bd:#2a2a40;--ac:#4fffb0;--a2:#ff4f7b;--a3:#4f9fff;--a4:#ffb84f;--tx:#e8e8f0;--mu:#6868a0;--r:12px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--tx);font-family:'DM Sans',sans-serif;display:flex;flex-direction:column}
+body::before{content:'';position:fixed;inset:0;background:linear-gradient(rgba(79,255,176,.022)1px,transparent 1px),linear-gradient(90deg,rgba(79,255,176,.022)1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+nav{position:relative;z-index:50;flex-shrink:0;height:52px;display:flex;align-items:center;background:rgba(10,10,15,.93);backdrop-filter:blur(14px);border-bottom:1px solid var(--bd)}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.1em;color:var(--ac);padding:0 18px;border-right:1px solid var(--bd);height:100%;display:flex;align-items:center;cursor:pointer;white-space:nowrap}
+.nls{display:flex;align-items:center;height:100%;flex:1;overflow-x:auto;scrollbar-width:none}
+.nls::-webkit-scrollbar{display:none}
+.nl{height:100%;padding:0 13px;display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mu);border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;transition:color .15s,border-color .15s}
+.nl:hover{color:var(--tx)}.nl.active{color:var(--ac);border-bottom-color:var(--ac)}.nl .dot{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.5}
+.nr{padding:0 13px;display:flex;align-items:center;gap:7px;border-left:1px solid var(--bd);flex-shrink:0}
+.nu{font-size:11px;color:var(--mu);font-family:'JetBrains Mono',monospace}
+.nb{background:transparent;border:1px solid var(--bd);color:var(--mu);font-size:12px;padding:5px 11px;border-radius:7px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:border-color .15s,color .15s}
+.nb:hover{border-color:var(--ac);color:var(--ac)}.nb.p{background:var(--ac);border-color:var(--ac);color:#0a0a0f;font-weight:600}.nb.p:hover{opacity:.9}
+#app{position:relative;z-index:1;flex:1;overflow-y:auto}
+.page{display:none;max-width:1060px;margin:0 auto;padding:28px 20px 56px}.page.active{display:block}
+.ph{margin-bottom:24px}.ph .tag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin-bottom:7px;display:flex;align-items:center;gap:7px}
+.ph .tag::before{content:'';width:12px;height:1px;background:var(--mu)}
+.ph h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(36px,5.5vw,62px);letter-spacing:.04em;line-height:.92;background:linear-gradient(135deg,#fff 30%,var(--ac));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.ph p{color:var(--mu);font-size:13px;font-weight:300;margin-top:7px;max-width:500px;line-height:1.6}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:20px}
+.ct{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin-bottom:12px;display:flex;align-items:center;gap:9px}
+.ct::after{content:'';flex:1;height:1px;background:var(--bd)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:13px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.chip{background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:13px 16px}
+.chip .val{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:.04em;line-height:1;color:var(--ac)}
+.chip .lbl{font-size:11px;color:var(--mu);margin-top:1px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:10px;font-weight:500;color:var(--mu);letter-spacing:.05em;text-transform:uppercase}
+.idot{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:5px;vertical-align:middle}
+input[type=number],input[type=text],input[type=password],select{background:var(--s2);border:1px solid var(--bd);border-radius:9px;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:13px;padding:9px 11px;width:100%;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none}
+input:focus,select:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px rgba(79,255,176,.09)}
+input::placeholder{color:var(--mu)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236868a0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;cursor:pointer}
+select option{background:var(--s2)}.hint{font-size:10px;color:var(--mu);font-family:'JetBrains Mono',monospace}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:12px;margin-bottom:18px}
+.cb{font-size:11px;color:var(--a3);font-family:'JetBrains Mono',monospace;background:rgba(79,159,255,.08);border:1px solid rgba(79,159,255,.2);border-radius:8px;padding:7px 11px;display:none;margin-bottom:14px}
+.btn{background:transparent;border:1px solid var(--bd);color:var(--mu);font-family:'DM Sans',sans-serif;font-size:12px;padding:8px 18px;border-radius:8px;cursor:pointer;transition:border-color .15s,color .15s}
+.btn:hover{border-color:var(--tx);color:var(--tx)}
+.bta{background:var(--ac);border:none;color:#0a0a0f;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.08em;padding:11px 36px;border-radius:10px;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.bta:hover{transform:translateY(-2px);box-shadow:0 9px 26px rgba(79,255,176,.26)}.bta:disabled{opacity:.5;transform:none;cursor:not-allowed}
+.rc{border-radius:var(--r);padding:22px 26px;border:1px solid;position:relative;overflow:hidden;margin-top:18px}
+.rc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.rc.ap{background:linear-gradient(135deg,rgba(79,255,176,.07),rgba(79,159,255,.03));border-color:rgba(79,255,176,.28)}.rc.ap::before{background:linear-gradient(90deg,var(--ac),var(--a3))}
+.rc.rj{background:linear-gradient(135deg,rgba(255,79,123,.07),rgba(255,120,50,.03));border-color:rgba(255,79,123,.28)}.rc.rj::before{background:linear-gradient(90deg,var(--a2),#ff8c4f)}
+.verdict{font-family:'Bebas Neue',sans-serif;font-size:clamp(32px,5vw,54px);letter-spacing:.05em;line-height:1}
+.ap .verdict{color:var(--ac)}.rj .verdict{color:var(--a2)}
+.pnum{font-family:'Bebas Neue',sans-serif;font-size:42px;line-height:1}.ap .pnum{color:var(--ac)}.rj .pnum{color:var(--a2)}
+.pbar{height:4px;background:var(--bd);border-radius:100px;overflow:hidden;margin-top:6px;width:120px}
+.pbf{height:100%;border-radius:100px;transition:width 1s cubic-bezier(.34,1.56,.64,1);width:0}
+.ap .pbf{background:linear-gradient(90deg,var(--a3),var(--ac))}.rj .pbf{background:linear-gradient(90deg,#ff8c4f,var(--a2))}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}
+.fb{background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:12px}
+.fbt{font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-family:'JetBrains Mono',monospace;margin-bottom:7px}
+.fbt.pos{color:var(--ac)}.fbt.neg{color:var(--a2)}
+.fi{display:flex;align-items:center;gap:6px;font-size:12px;padding:3px 0;border-bottom:1px solid var(--bd)}.fi:last-child{border-bottom:none}
+.fd{width:4px;height:4px;border-radius:50%;flex-shrink:0}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:8px}
+.tc{background:var(--s2);border:1px solid rgba(79,159,255,.15);border-radius:9px;padding:11px 14px;position:relative;overflow:hidden}
+.tc::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--a3)}
+.tl{font-size:10px;color:var(--mu);margin-bottom:2px}.td{font-size:12px;font-weight:500;color:var(--tx);margin-bottom:3px}
+.tv{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--a3)}
+.ti{font-size:9px;color:var(--ac);background:rgba(79,255,176,.08);border-radius:100px;padding:2px 7px;display:inline-block;margin-top:4px}
+.cbox{background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:12px}.cbox canvas{max-height:190px}
+/* MAP */
+.map-wrap{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:14px;overflow:hidden}
+.by-map-svg{width:100%;height:auto;display:block;cursor:default}
+.district-path{cursor:pointer;stroke:var(--bd);stroke-width:.6;transition:opacity .2s,stroke .2s}
+.district-path:hover{stroke:#fff;stroke-width:1;opacity:1!important}
+.district-path.selected{stroke:var(--ac);stroke-width:1.2;opacity:1!important}
+/* REGION TABLE */
+.rrow{display:grid;grid-template-columns:2fr 70px 70px 1fr;gap:6px;padding:9px 12px;border-bottom:1px solid var(--bd);font-size:12px;align-items:center;cursor:pointer;transition:background .1s}
+.rrow:hover{background:var(--s2)}.rrow.rh{background:var(--s2);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);font-family:'JetBrains Mono',monospace;border-radius:10px 10px 0 0;cursor:default}.rrow.rh:hover{background:var(--s2)}
+.rb{background:var(--bd);border-radius:100px;height:4px;overflow:hidden;margin-top:2px}.rbf{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--a3),var(--ac))}
+/* CITIZEN */
+.cit-field{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--bd);font-size:12px}
+.cit-field:last-child{border-bottom:none}.cit-field .k{color:var(--mu);font-size:11px}.cit-field .v{font-family:'JetBrains Mono',monospace;font-size:11px}
+.hist-row{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--bd);font-size:12px}
+.hist-row:last-child{border-bottom:none}
+/* MISC */
+.spinner{width:28px;height:28px;border:2px solid var(--bd);border-top-color:var(--ac);border-radius:50%;animation:spin .7s linear infinite;margin:20px auto}
+.err{color:var(--a2);font-family:'JetBrains Mono',monospace;font-size:11px;padding:9px 13px;background:rgba(255,79,123,.06);border:1px solid rgba(255,79,123,.2);border-radius:8px;margin-top:9px;display:none}
+.stub-page{text-align:center;padding:56px 20px}
+.stub-page h2{font-family:'Bebas Neue',sans-serif;font-size:44px;color:var(--mu);margin-bottom:10px}
+.stub-page p{color:var(--mu);font-size:13px}.stub-tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;background:rgba(79,255,176,.06);border:1px solid rgba(79,255,176,.15);color:var(--ac);padding:3px 11px;border-radius:100px;margin-bottom:16px}
+.mov{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);z-index:200;display:none;align-items:center;justify-content:center}
+.mov.open{display:flex}.modal{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:28px 32px;width:100%;max-width:350px;position:relative;animation:fup .3s ease both}
+.mx{position:absolute;top:10px;right:12px;background:none;border:none;color:var(--mu);font-size:16px;cursor:pointer}.mx:hover{color:var(--tx)}
+.mttl{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:.06em;margin-bottom:16px}
+.mtabs{display:flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden;margin-bottom:16px}
+.mtab{flex:1;background:transparent;border:none;color:var(--mu);font-family:'DM Sans',sans-serif;font-size:12px;padding:7px;cursor:pointer;transition:background .15s,color .15s}
+.mtab.active{background:var(--ac);color:#0a0a0f;font-weight:600}
+.mf{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}.mf label{font-size:10px;font-weight:500;color:var(--mu);letter-spacing:.05em;text-transform:uppercase}
+.msub{width:100%;background:var(--ac);color:#0a0a0f;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:.08em;border:none;border-radius:8px;padding:11px;cursor:pointer;margin-top:3px}.msub:hover{opacity:.9}
+.merr{font-size:11px;color:var(--a2);font-family:'JetBrains Mono',monospace;margin-top:7px;display:none}
+.byN{font-size:9px;color:var(--ac);font-family:'JetBrains Mono';background:rgba(79,255,176,.07);border-radius:5px;padding:1px 5px}
+.byR{font-size:9px;color:var(--a2);font-family:'JetBrains Mono';background:rgba(255,79,123,.07);border-radius:5px;padding:1px 5px}
+@keyframes fup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:600px){.g2,.g4{grid-template-columns:1fr}.fg{grid-template-columns:1fr}.fr{grid-template-columns:1fr}.rrow{grid-template-columns:1fr 60px 1fr}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo" onclick="go('home')">АСУ · РБ</div>
+  <div class="nls">
+    <div class="nl active" data-p="home"      onclick="go('home')">      <span class="dot"></span>Оценка заявки</div>
+    <div class="nl"        data-p="citizen"   onclick="go('citizen')">   <span class="dot"></span>Паспорт жителя</div>
+    <div class="nl"        data-p="analytics" onclick="go('analytics')"> <span class="dot"></span>Аналитика</div>
+    <div class="nl"        data-p="map"       onclick="go('map')">       <span class="dot"></span>Карта РБ</div>
+    <div class="nl"        data-p="batch"     onclick="go('batch')">     <span class="dot"></span>Пакетная оценка</div>
+    <div class="nl"        data-p="scenario"  onclick="go('scenario')">  <span class="dot"></span>Сценарии</div>
+    <div class="nl admin-only" data-p="admin" onclick="go('admin')" style="display:none"><span class="dot"></span>Админ</div>
+  </div>
+  <div class="nr" id="nav-r"></div>
+</nav>
+<div id="app">
+
+<!-- PAGE: ОЦЕНКА ЗАЯВКИ -->
+<div class="page active" id="page-home">
+<div class="ph"><div class="tag">Модуль 1 · Кредитный анализ</div><h1>ОЦЕНКА<br>ЗАЯВКИ</h1><p>ML-модель оценивает вероятность одобрения и подсказывает, что можно улучшить.</p></div>
+<div class="card">
+  <div class="ct">Данные заявителя</div>
+  <div class="fg" id="fields-grid"></div>
+  <div class="cb" id="pct-badge">Доля кредита от дохода: <span id="pct-v">—</span>%</div>
+  <div style="display:flex;justify-content:center"><button class="bta" id="btn-sub" onclick="doPredict()">РАССЧИТАТЬ ШАНСЫ</button></div>
+  <div class="err" id="err-home"></div>
+</div>
+<div style="display:none" id="load-home"><div class="spinner"></div></div>
+<div id="res-home"></div>
+</div>
+
+<!-- PAGE: ПАСПОРТ ЖИТЕЛЯ -->
+<div class="page" id="page-citizen">
+<div class="ph"><div class="tag">Модуль 2 · Профиль гражданина</div><h1>ПАСПОРТ<br>ЖИТЕЛЯ</h1><p>Просмотр данных конкретного жителя из датасета, его финансовый профиль и прогноз.</p></div>
+<div class="card" style="margin-bottom:14px">
+  <div style="display:flex;gap:10px;align-items:flex-end">
+    <div class="field" style="flex:1"><label>ID жителя (0 — всего записей в датасете)</label>
+      <input type="number" id="cit-id" min="0" placeholder="напр. 42" onkeydown="if(event.key==='Enter')loadCitizen()"/></div>
+    <button class="bta" style="font-size:15px;padding:10px 24px;white-space:nowrap" onclick="loadCitizen()">НАЙТИ</button>
+  </div>
+</div>
+<div style="display:none" id="load-cit"><div class="spinner"></div></div>
+<div id="res-cit"></div>
+</div>
+
+<!-- PAGE: АНАЛИТИКА -->
+<div class="page" id="page-analytics">
+<div class="ph"><div class="tag">Модуль 3 · Демографическая аналитика · Беларусь</div><h1>АНАЛИТИКА<br>НАСЕЛЕНИЯ</h1><p>Статистика кредитования по регионам Республики Беларусь.</p></div>
+<div style="display:none" id="load-an"><div class="spinner"></div></div>
+<div id="an-content" style="display:none">
+  <div class="g4" id="an-chips" style="margin-bottom:16px"></div>
+  <div class="g2" style="margin-bottom:14px">
+    <div class="cbox"><div class="ct">Возраст заявителей</div><canvas id="ch-age"></canvas></div>
+    <div class="cbox"><div class="ct">Цели кредитования</div><canvas id="ch-intent"></canvas></div>
+  </div>
+  <div class="g2">
+    <div class="cbox"><div class="ct">Образование</div><canvas id="ch-edu"></canvas></div>
+    <div class="cbox"><div class="ct">Одобряемость по доходу (USD/год)</div><canvas id="ch-income"></canvas></div>
+  </div>
+</div>
+</div>
+
+<!-- PAGE: РЕГИОНЫ РБ -->
+<div class="page" id="page-map">
+<div class="ph"><div class="tag">Модуль 4 · Статистика регионов · Беларусь</div><h1>РЕГИОНЫ<br>БЕЛАРУСИ</h1><p>Статистика кредитования по областям и районам Республики Беларусь.</p></div>
+<div style="display:none" id="load-map"><div class="spinner"></div></div>
+<div id="map-content" style="display:none">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+    <div style="display:flex;gap:8px">
+      <button class="btn" id="btn-oblast"   onclick="switchLevel('oblast')"   style="border-color:var(--ac);color:var(--ac)">По областям</button>
+      <button class="btn" id="btn-district" onclick="switchLevel('district')">По районам</button>
+    </div>
+    <div id="map-total" style="font-size:11px;color:var(--mu);font-family:'JetBrains Mono',monospace"></div>
+  </div>
+  <div class="card"><div class="ct" id="reg-table-title">Статистика по областям</div><div id="reg-table"></div></div>
+</div>
+</div>
+
+<!-- PAGE: ПАКЕТНАЯ ОЦЕНКА -->
+<div class="page" id="page-batch">
+<div class="ph"><div class="tag">Модуль 5 · Пакетная оценка</div><h1>ПАКЕТНЫЙ<br>АНАЛИЗ</h1><p>Загрузите CSV — система оценит каждую строку и вернёт файл с вероятностями.</p></div>
+<div class="card" style="margin-bottom:14px">
+  <div class="ct">Загрузка файла</div>
+  <div id="drop-zone" style="border:2px dashed var(--bd);border-radius:10px;padding:32px;text-align:center;cursor:pointer;transition:border-color .2s"
+    onclick="document.getElementById('fi').click()"
+    ondragover="event.preventDefault();this.style.borderColor='var(--ac)'"
+    ondragleave="this.style.borderColor='var(--bd)'"
+    ondrop="handleDrop(event)">
+    <div style="font-size:24px;margin-bottom:8px">📂</div>
+    <div style="color:var(--mu);font-size:13px">Нажмите или перетащите CSV-файл</div>
+    <div style="color:var(--mu);font-size:11px;margin-top:4px">Колонки: person_age, person_income, loan_amnt, credit_score и др.</div>
+  </div>
+  <input type="file" id="fi" accept=".csv" style="display:none" onchange="setBatchFile(this.files[0])"/>
+  <div id="batch-info" style="font-size:12px;color:var(--mu);margin-top:10px"></div>
+  <div class="err" id="batch-err"></div>
+  <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+    <button class="bta" id="btn-batch" onclick="runBatch()" disabled style="font-size:15px;padding:10px 26px">ЗАПУСТИТЬ ОЦЕНКУ</button>
+    <button class="btn" onclick="dlSample()">Скачать пример CSV</button>
+  </div>
+</div>
+<div style="display:none" id="load-batch"><div class="spinner"></div></div>
+<div id="batch-result"></div>
+</div>
+
+<!-- PAGE: СЦЕНАРИИ -->
+<div class="page" id="page-scenario">
+<div class="ph"><div class="tag">Модуль 6 · Сценарное планирование</div><h1>ЧТО<br>ЕСЛИ?</h1><p>Меняйте один параметр ползунком — смотрите, как меняется вероятность одобрения.</p></div>
+<div class="g2" style="margin-bottom:16px">
+  <div class="card">
+    <div class="ct">Базовый профиль</div>
+    <div class="field" style="margin-bottom:12px"><label>Годовой доход (USD)</label><input type="number" id="sc-inc" value="60000" oninput="schedSc()"/></div>
+    <div class="field" style="margin-bottom:12px"><label>Кредитный рейтинг</label><input type="number" id="sc-score" value="650" min="300" max="850" oninput="schedSc()"/></div>
+    <div class="field" style="margin-bottom:12px"><label>Возраст</label><input type="number" id="sc-age" value="35" min="18" max="80" oninput="schedSc()"/></div>
+    <div class="field"><label>Образование</label>
+      <select id="sc-edu" onchange="schedSc()">
+        <option value="Bachelor">Бакалавр</option><option value="Master">Магистр</option>
+        <option value="High School">Среднее</option><option value="Associate">Неполное высшее</option>
+        <option value="Doctorate">Докторантура</option>
+      </select></div>
+  </div>
+  <div class="card">
+    <div class="ct">Параметр для анализа</div>
+    <div class="field" style="margin-bottom:14px"><label>Изменяемое поле</label>
+      <select id="sc-field" onchange="schedSc()">
+        <option value="loan_amnt">Сумма кредита ($)</option>
+        <option value="loan_int_rate">Процентная ставка (%)</option>
+        <option value="credit_score">Кредитный рейтинг</option>
+        <option value="person_emp_exp">Опыт работы (лет)</option>
+      </select></div>
+    <div style="background:var(--s2);border:1px solid var(--bd);border-radius:9px;padding:14px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <span style="font-size:11px;color:var(--mu);width:44px;flex-shrink:0">Мин.</span>
+        <input type="range" id="sc-min" min="1" max="99" value="10" step="1" style="flex:1;accent-color:var(--ac)" oninput="schedSc()"/>
+        <span style="font-size:11px;color:var(--ac);font-family:'JetBrains Mono';width:72px;text-align:right;flex-shrink:0" id="sc-min-lbl">—</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:11px;color:var(--mu);width:44px;flex-shrink:0">Макс.</span>
+        <input type="range" id="sc-max" min="2" max="100" value="90" step="1" style="flex:1;accent-color:var(--ac)" oninput="schedSc()"/>
+        <span style="font-size:11px;color:var(--ac);font-family:'JetBrains Mono';width:72px;text-align:right;flex-shrink:0" id="sc-max-lbl">—</span>
+      </div>
+    </div>
+  </div>
+</div>
+<div style="display:none" id="load-sc"><div class="spinner"></div></div>
+<div class="card" id="sc-chart-box" style="display:none">
+  <div class="ct" id="sc-title">Чувствительность вероятности одобрения</div>
+  <canvas id="ch-sc" style="max-height:260px"></canvas>
+</div>
+</div>
+
+<!-- PAGE: АДМИНИСТРИРОВАНИЕ -->
+<div class="page" id="page-admin">
+<div class="ph"><div class="tag">Только для администратора</div><h1>ПАНЕЛЬ<br>УПРАВЛЕНИЯ</h1></div>
+<div style="display:flex;gap:8px;margin-bottom:16px">
+  <button class="btn" id="atab-ds-btn"    onclick="aTab('ds')"    style="border-color:var(--ac);color:var(--ac)">Датасет</button>
+  <button class="btn" id="atab-users-btn" onclick="aTab('users')">Пользователи</button>
+  <button class="btn" id="atab-audit-btn" onclick="aTab('audit')">Журнал аудита</button>
+</div>
+<div id="atab-ds-content">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+    <div style="display:flex;gap:8px">
+      <input id="ds-search" placeholder="Поиск..." type="text" style="width:170px;font-size:12px;padding:7px 10px" oninput="dsFilter()"/>
+      <select id="ds-status" onchange="dsFilter()" style="font-size:12px;padding:7px 10px;width:120px">
+        <option value="">Все статусы</option><option value="1">Одобрен</option><option value="0">Отказ</option>
+      </select>
+    </div>
+    <div id="ds-meta" style="font-size:11px;color:var(--mu);font-family:'JetBrains Mono',monospace"></div>
+  </div>
+  <div style="overflow-x:auto;border:1px solid var(--bd);border-radius:var(--r)">
+    <table style="width:100%;border-collapse:collapse;font-size:11px">
+      <thead id="ds-head" style="position:sticky;top:0"></thead>
+      <tbody id="ds-body"></tbody>
+    </table>
+  </div>
+  <div style="text-align:center;margin-top:12px">
+    <button class="btn" id="btn-more" onclick="dsLoadMore()" disabled>Загрузить ещё 30</button>
+  </div>
+</div>
+<div id="atab-users-content" style="display:none"><div id="users-list"></div></div>
+<div id="atab-audit-content" style="display:none"><div id="audit-list"></div></div>
+</div>
+
+</div><!-- #app -->
+
+<!-- MODAL -->
+<div class="mov" id="mov" onclick="if(event.target===this)closeMod()">
+  <div class="modal">
+    <button class="mx" onclick="closeMod()">✕</button>
+    <div class="mttl" id="mttl">Вход</div>
+    <div class="mtabs"><button class="mtab active" id="tl" onclick="switchTab('login')">Войти</button><button class="mtab" id="tr" onclick="switchTab('reg')">Регистрация</button></div>
+    <div class="mf"><label>Логин</label><input type="text" id="alog" placeholder="username"/></div>
+    <div class="mf"><label>Пароль</label><input type="password" id="apw" placeholder="••••••••" onkeydown="if(event.key==='Enter')doAuth()"/></div>
+    <button class="msub" onclick="doAuth()">ВОЙТИ</button>
+    <div class="merr" id="merr"></div>
+  </div>
+</div>
+
+<script>
+const API=''; let user=null,meta=null,rdata=[],charts={},anLoaded=false,mapLoaded=false,mapLevel='oblast';
+
+// ── ROUTING ──
+function go(p){
+  document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.nl').forEach(e=>e.classList.remove('active'));
+  document.getElementById('page-'+p)?.classList.add('active');
+  document.querySelector(`.nl[data-p="${p}"]`)?.classList.add('active');
+  document.getElementById('app').scrollTop=0;
+  if(p==='analytics')lazyAnalytics();
+  if(p==='map')lazyMap();
+  if(p==='scenario'){updScLabels();}
+  if(p==='admin'&&user?.is_admin)dsInit();
+}
+
+// ── AUTH ──
+async function initAuth(){
+  try{const r=await fetch(`${API}/auth/me`,{credentials:'include'});user=await r.json();}
+  catch{user={logged_in:false};}
+  renderNav();
+}
+function renderNav(){
+  const nr=document.getElementById('nav-r');
+  if(user?.logged_in){
+    nr.innerHTML=`<span class="nu">${user.login}</span><button class="nb" onclick="doLogout()">Выйти</button>`;
+    document.querySelectorAll('.admin-only').forEach(e=>e.style.display=user.is_admin?'':'none');
+    document.querySelectorAll('[data-p="admin"]').forEach(e=>e.style.display=user.is_admin?'':'none');
+  }else{
+    nr.innerHTML=`<button class="nb p" onclick="openMod()">Войти</button>`;
+    document.querySelectorAll('.admin-only').forEach(e=>e.style.display='none');
+    document.querySelectorAll('[data-p="admin"]').forEach(e=>e.style.display='none');
+  }
+}
+function openMod(){document.getElementById('mov').classList.add('open');}
+function closeMod(){document.getElementById('mov').classList.remove('open');}
+let amode='login';
+function switchTab(m){
+  amode=m;
+  document.getElementById('tl').classList.toggle('active',m==='login');
+  document.getElementById('tr').classList.toggle('active',m==='reg');
+  document.querySelector('.msub').textContent=m==='login'?'ВОЙТИ':'ЗАРЕГИСТРИРОВАТЬСЯ';
+  document.getElementById('mttl').textContent=m==='login'?'Вход':'Регистрация';
+  document.getElementById('merr').style.display='none';
+}
+async function doAuth(){
+  const login=document.getElementById('alog').value.trim(),pw=document.getElementById('apw').value;
+  if(!login||!pw){showMErr('Заполни оба поля');return;}
+  const r=await fetch(`${API}/auth/${amode==='login'?'login':'register'}`,{method:'POST',credentials:'include',
+    headers:{'Content-Type':'application/json'},body:JSON.stringify({login,password:pw})});
+  const d=await r.json();
+  if(!r.ok){showMErr(d.detail||'Ошибка');return;}
+  user={logged_in:true,login:d.login,is_admin:d.is_admin};
+  closeMod();renderNav();
+}
+function showMErr(m){const e=document.getElementById('merr');e.textContent='⚠ '+m;e.style.display='block';}
+async function doLogout(){await fetch(`${API}/auth/logout`,{method:'POST',credentials:'include'});user={logged_in:false};renderNav();}
+
+// ── PREDICT ──
+async function loadMeta(){
+  try{const r=await fetch(`${API}/meta`);meta=await r.json();buildForm(meta.fields);}
+  catch(e){console.error('meta:',e);}
+}
+function icolor(i){if(i>.12)return'#4fffb0';if(i>.06)return'#4f9fff';if(i>.02)return'#9f9fd0';return'#3a3a5a';}
+function buildForm(fields){
+  const g=document.getElementById('fields-grid');g.innerHTML='';
+  fields.forEach(f=>{
+    const w=document.createElement('div');w.className='field';
+    const lb=document.createElement('label');
+    lb.innerHTML=`<span class="idot" style="background:${icolor(f.importance)}"></span>${f.label}`;lb.htmlFor=f.name;
+    let inp;
+    if(f.type==='select'){inp=document.createElement('select');inp.id=f.name;
+      f.options.forEach(o=>{const opt=document.createElement('option');opt.value=o.value;opt.textContent=o.label;inp.appendChild(opt);});
+    }else{inp=document.createElement('input');inp.type='number';inp.id=f.name;
+      if(f.min!=null)inp.min=f.min;if(f.max!=null)inp.max=f.max;
+      if(f.median!=null)inp.placeholder=`напр. ${Math.round(f.median)}`;}
+    if(['person_income','loan_amnt'].includes(f.name))inp.addEventListener('input',updPct);
+    const hint=document.createElement('div');hint.className='hint';
+    if(f.type==='number'&&f.min!=null)hint.textContent=`${Math.round(f.min)} — ${Math.round(f.max)}`;
+    w.appendChild(lb);w.appendChild(inp);if(hint.textContent)w.appendChild(hint);g.appendChild(w);
+  });
+}
+function updPct(){
+  const inc=parseFloat(document.getElementById('person_income')?.value);
+  const loan=parseFloat(document.getElementById('loan_amnt')?.value);
+  const b=document.getElementById('pct-badge');
+  if(!isNaN(inc)&&!isNaN(loan)&&inc>0){document.getElementById('pct-v').textContent=(loan/inc*100).toFixed(1);b.style.display='block';}
+  else b.style.display='none';
+}
+async function doPredict(){
+  const errEl=document.getElementById('err-home');errEl.style.display='none';
+  const data={};
+  meta?.fields.forEach(f=>{const el=document.getElementById(f.name);if(!el)return;const v=el.value.trim();if(v)data[f.name]=f.type==='select'?v:parseFloat(v);});
+  if(!Object.keys(data).length){errEl.textContent='⚠ Заполни хотя бы несколько полей.';errEl.style.display='block';return;}
+  document.getElementById('btn-sub').disabled=true;
+  document.getElementById('load-home').style.display='';
+  document.getElementById('res-home').innerHTML='';
+  try{
+    const r=await fetch(`${API}/predict`,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({data})});
+    if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.detail||`HTTP ${r.status}`);}
+    renderResult(await r.json());
+  }catch(e){errEl.textContent='⚠ '+e.message;errEl.style.display='block';}
+  finally{document.getElementById('btn-sub').disabled=false;document.getElementById('load-home').style.display='none';}
+}
+function renderResult(r){
+  const cls=r.approved?'ap':'rj',v=r.approved?'ОДОБРЕН':'ОТКАЗАНО',sub=r.approved?'Модель прогнозирует одобрение':'Высокий риск отказа';
+  const pct=r.computed?.loan_percent_income!=null?`<div style="font-size:11px;color:var(--mu);margin-top:3px">Доля кредита от дохода: <b style="color:var(--a3)">${r.computed.loan_percent_income}%</b></div>`:'';
+  const pf=r.positive_factors||[],nf=r.negative_factors||[];
+  const factH=(pf.length||nf.length)?`<div class="fr">
+    ${pf.length?`<div class="fb"><div class="fbt pos">✦ Плюсы</div>${pf.map(x=>`<div class="fi"><span class="fd" style="background:var(--ac)"></span>${x}</div>`).join('')}</div>`:''}
+    ${nf.length?`<div class="fb"><div class="fbt neg">⚠ Минусы</div>${nf.map(x=>`<div class="fi"><span class="fd" style="background:var(--a2)"></span>${x}</div>`).join('')}</div>`:''}
+  </div>`:'';
+  const tipsH=r.tips?.length?`<div style="font-size:9px;letter-spacing:.12em;text-transform:uppercase;font-family:'JetBrains Mono';color:var(--a3);margin-bottom:9px">⟶ Что изменить</div>
+    <div class="tg">${r.tips.map(t=>`<div class="tc"><div class="tl">${t.label}</div><div class="td">${t.direction}</div><div class="tv">${t.suggested_value}</div><div class="ti">+${t.improvement}% → ${t.new_probability}%</div></div>`).join('')}</div>`:'';
+  document.getElementById('res-home').innerHTML=`<div class="rc ${cls}">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px;flex-wrap:wrap">
+      <div><div class="verdict">${v}</div><div style="font-size:11px;color:var(--mu);margin-top:2px">${sub}</div>${pct}</div>
+      <div style="text-align:right"><div class="pnum" id="pn">0%</div>
+        <div style="font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);font-family:'JetBrains Mono'">вероятность</div>
+        <div class="pbar"><div class="pbf" id="pb"></div></div></div>
+    </div>${factH}${tipsH}
+    <div style="text-align:center;margin-top:16px"><button class="btn" onclick="document.getElementById('res-home').innerHTML='';document.getElementById('app').scrollTop=0">← Изменить данные</button></div>
+  </div>`;
+  let c=0,step=r.probability/40;
+  const t=setInterval(()=>{c=Math.min(c+step,r.probability);document.getElementById('pn').textContent=Math.round(c)+'%';if(c>=r.probability)clearInterval(t);},25);
+  setTimeout(()=>{const b=document.getElementById('pb');if(b)b.style.width=r.probability+'%';},80);
+  document.getElementById('res-home').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ── CITIZEN ──
+const EDU_MAP={"High School":"Среднее","Associate":"Неполное высшее","Bachelor":"Бакалавр","Master":"Магистр","Doctorate":"Докторантура"};
+const HOME_MAP={"RENT":"Аренда","OWN":"Собственное","MORTGAGE":"Ипотека","OTHER":"Другое"};
+const INT_MAP={"PERSONAL":"Личные нужды","EDUCATION":"Образование","MEDICAL":"Медицина","VENTURE":"Бизнес","HOMEIMPROVEMENT":"Ремонт","DEBTCONSOLIDATION":"Рефинансирование"};
+
+async function loadCitizen(){
+  const id=document.getElementById('cit-id').value.trim();
+  if(id===''){return;}
+  document.getElementById('load-cit').style.display='';
+  document.getElementById('res-cit').innerHTML='';
+  try{
+    // Параллельно грузим профиль и историю
+    const [cr,hr]=await Promise.all([
+      fetch(`${API}/citizen/${id}`,{credentials:'include'}).then(r=>r.json()),
+      fetch(`${API}/citizen/${id}/history`,{credentials:'include'}).then(r=>r.json()),
+    ]);
+    if(cr.detail){document.getElementById('res-cit').innerHTML=`<div class="err" style="display:block">⚠ ${cr.detail}</div>`;return;}
+    const d=cr.data||{};
+    const prob=cr.approval_probability??0;
+    // Белорусский эквивалент дохода (масштаб ≈0.129)
+    const BY_SCALE=8400/65000;
+    const incBY=d.person_income?Math.round(d.person_income*BY_SCALE):null;
+    const loanBY=d.loan_amnt?Math.round(d.loan_amnt*(4000/30000)):null;
+
+    const fields=[
+      ['Возраст',d.person_age??'—'],
+      ['Пол',d.person_gender==='male'?'Мужской':'Женский'],
+      ['Образование',EDU_MAP[d.person_education]??d.person_education??'—'],
+      ['Доход (ориг.)',d.person_income?`$${(+d.person_income).toLocaleString('ru')}`:'—'],
+      ['Доход (РБ-эквив.)',incBY?`$${incBY.toLocaleString('ru')}/год`:'—'],
+      ['Опыт работы',d.person_emp_exp!=null?`${d.person_emp_exp} лет`:'—'],
+      ['Жильё',HOME_MAP[d.person_home_ownership]??d.person_home_ownership??'—'],
+      ['Сумма кредита (ориг.)',d.loan_amnt?`$${(+d.loan_amnt).toLocaleString('ru')}`:'—'],
+      ['Сумма кредита (РБ)',loanBY?`$${loanBY.toLocaleString('ru')}`:'—'],
+      ['Цель',INT_MAP[d.loan_intent]??d.loan_intent??'—'],
+      ['Ставка',d.loan_int_rate!=null?`${d.loan_int_rate}%`:'—'],
+      ['Кредитный рейтинг',d.credit_score??'—'],
+      ['Дефолты',d.previous_loan_defaults_on_file==='Yes'?'Да':'Нет'],
+    ];
+    const hist=hr.history||[];
+    document.getElementById('res-cit').innerHTML=`
+      <div class="g2">
+        <div class="card">
+          <div class="ct">Профиль жителя #${cr.id}</div>
+          ${fields.map(([k,v])=>`<div class="cit-field"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')}
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:12px">
+            <div class="ct">Прогноз одобрения</div>
+            <div style="text-align:center;padding:16px 0">
+              <div style="font-family:'Bebas Neue';font-size:52px;color:${prob>=50?'var(--ac)':'var(--a2)'}">${prob}%</div>
+              <div style="font-size:12px;color:var(--mu);margin-top:2px">${prob>=50?'Вероятно одобрят':'Высокий риск отказа'}</div>
+              <div style="background:var(--bd);border-radius:100px;height:5px;margin:12px auto 0;width:150px;overflow:hidden">
+                <div style="height:100%;border-radius:100px;width:${prob}%;background:${prob>=50?'var(--ac)':'var(--a2)'};transition:width 1s"></div>
+              </div>
+            </div>
+          </div>
+          ${hist.length?`<div class="card">
+            <div class="ct">История заявок</div>
+            ${hist.map(h=>`<div class="hist-row">
+              <span style="font-family:'JetBrains Mono';font-size:10px;color:var(--mu)">${h.application_id}</span>
+              <span style="flex:1;text-align:center;color:var(--tx)">$${(+h.loan_amnt).toLocaleString('ru')}</span>
+              <span class="${h.approved?'byN':'byR'}">${h.probability}%</span>
+            </div>`).join('')}
+          </div>`:''} 
+        </div>
+      </div>`;
+  }catch(e){document.getElementById('res-cit').innerHTML=`<div class="err" style="display:block">Ошибка: ${e.message}</div>`;}
+  finally{document.getElementById('load-cit').style.display='none';}
+}
+
+// ── ANALYTICS ──
+async function lazyAnalytics(){
+  if(anLoaded)return;
+  document.getElementById('load-an').style.display='';
+  try{
+    const [ov,inc]=await Promise.all([
+      fetch(`${API}/analytics/overview`,{credentials:'include'}).then(r=>r.json()),
+      fetch(`${API}/analytics/income-buckets`,{credentials:'include'}).then(r=>r.json()),
+    ]);
+    if(ov.detail){document.getElementById('load-an').innerHTML=`<div class="err" style="display:block">${ov.detail}</div>`;return;}
+    const m=ov.numeric_means||{};
+    // Белорусский средний доход
+    const incBY=m.person_income?Math.round(m.person_income*(8400/65000)):0;
+    document.getElementById('an-chips').innerHTML=`
+      <div class="chip"><div class="val">${(ov.total||0).toLocaleString('ru')}</div><div class="lbl">Записей в датасете</div></div>
+      <div class="chip"><div class="val">${ov.approval_rate}%</div><div class="lbl">Средняя одобряемость</div></div>
+      <div class="chip"><div class="val">$${incBY.toLocaleString('ru')}</div><div class="lbl">Ср. доход в год (РБ)</div></div>
+      <div class="chip"><div class="val">${Math.round(m.credit_score||0)}</div><div class="lbl">Ср. кредитный рейтинг</div></div>`;
+    document.getElementById('an-content').style.display='';
+    document.getElementById('load-an').style.display='none';
+    const base={responsive:true,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:'#6868a0',font:{size:9}},grid:{color:'rgba(79,255,176,.04)'}},
+               y:{ticks:{color:'#6868a0',font:{size:9}},grid:{color:'rgba(79,255,176,.04)'}}}};
+    mkChart('ch-age','bar',ov.age_histogram||{},'#4f9fff',base);
+    mkChart('ch-edu','bar',ov.education_distribution||{},'#ffb84f',base);
+    const intents=ov.loan_intent_distribution||{};
+    if(charts['ch-intent'])charts['ch-intent'].destroy();
+    charts['ch-intent']=new Chart(document.getElementById('ch-intent').getContext('2d'),{type:'doughnut',
+      data:{labels:Object.keys(intents),datasets:[{data:Object.values(intents),
+        backgroundColor:['#4fffb0cc','#4f9fffcc','#ffb84fcc','#ff4f7bcc','#9f9fd0cc','#5dcaa5cc'],borderWidth:0}]},
+      options:{responsive:true,plugins:{legend:{position:'right',labels:{color:'#6868a0',font:{size:9}}}}}});
+    const bkts=inc.buckets||[];
+    if(charts['ch-income'])charts['ch-income'].destroy();
+    charts['ch-income']=new Chart(document.getElementById('ch-income').getContext('2d'),{type:'bar',
+      data:{labels:bkts.map(b=>b.bucket),datasets:[{data:bkts.map(b=>b.approval_rate),backgroundColor:'#4fffb0cc',borderRadius:3}]},
+      options:{...base,scales:{...base.scales,y:{...base.scales.y,max:100,ticks:{...base.scales.y.ticks,callback:v=>v+'%'}}}}});
+    anLoaded=true;
+  }catch(e){document.getElementById('load-an').innerHTML=`<div class="err" style="display:block">Ошибка: ${e.message}</div>`;}
+}
+function mkChart(id,type,obj,color,opts){
+  if(charts[id])charts[id].destroy();
+  const ctx=document.getElementById(id)?.getContext('2d');if(!ctx)return;
+  charts[id]=new Chart(ctx,{type,data:{labels:Object.keys(obj),datasets:[{data:Object.values(obj),
+    backgroundColor:color+'cc',borderColor:color,borderWidth:1,borderRadius:3}]},options:{...opts,animation:{duration:500}}});
+}
+
+// ── MAP (only stats table, no SVG) ──
+async function lazyMap(){
+  if(mapLoaded)return;
+  document.getElementById('load-map').style.display='';
+  try{
+    const r=await fetch(`${API}/analytics/regions?level=oblast`,{credentials:'include'});
+    const d=await r.json();
+    if(d.detail){document.getElementById('load-map').innerHTML=`<div class="err" style="display:block">${d.detail}</div>`;return;}
+    rdata=d.regions||[];
+    document.getElementById('load-map').style.display='none';
+    document.getElementById('map-content').style.display='';
+    buildRegTable(rdata,'oblast');
+    mapLoaded=true;
+  }catch(e){document.getElementById('load-map').innerHTML=`<div class="err" style="display:block">Ошибка: ${e.message}</div>`;}
+}
+async function switchLevel(lvl){
+  mapLevel=lvl;
+  const btnO=document.getElementById('btn-oblast'),btnD=document.getElementById('btn-district');
+  btnO.style.borderColor=lvl==='oblast'?'var(--ac)':'var(--bd)';btnO.style.color=lvl==='oblast'?'var(--ac)':'var(--mu)';
+  btnD.style.borderColor=lvl==='district'?'var(--ac)':'var(--bd)';btnD.style.color=lvl==='district'?'var(--ac)':'var(--mu)';
+  const r=await fetch(`${API}/analytics/regions?level=${lvl}`,{credentials:'include'}).then(r=>r.json());
+  if(r.regions){rdata=r.regions;buildRegTable(rdata,lvl);}
+}
+function buildRegTable(regs,lvl){
+  const title=lvl==='district'?'Статистика по районам':'Статистика по областям';
+  const el=document.getElementById('reg-table-title');if(el)el.childNodes[0].textContent=title+' ';
+  const tot=document.getElementById('map-total');
+  if(tot)tot.textContent=`${regs.length} ${lvl==='district'?'районов':'областей'}`;
+  // Sort by approval_rate desc
+  const sorted=[...regs].sort((a,b)=>b.approval_rate-a.approval_rate);
+  const maxRate=sorted[0]?.approval_rate||100;
+  document.getElementById('reg-table').innerHTML=`
+    <div style="display:grid;grid-template-columns:2.2fr 90px 90px 90px 90px 1fr;gap:0;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);font-family:'JetBrains Mono',monospace;padding:9px 12px;background:var(--s2);border-radius:10px 10px 0 0;border-bottom:1px solid var(--bd)">
+      <span>Регион</span><span>Заявок</span><span>Одобрено</span><span>Ср. доход</span><span>Ср. рейтинг</span><span>Одобряемость</span>
+    </div>`+
+    sorted.map(r=>`
+    <div style="display:grid;grid-template-columns:2.2fr 90px 90px 90px 90px 1fr;gap:0;padding:10px 12px;border-bottom:1px solid rgba(42,42,64,.5);font-size:12px;align-items:center;transition:background .1s;cursor:default" onmouseenter="this.style.background='var(--s2)'" onmouseleave="this.style.background=''">
+      <span style="font-weight:500">${r.region}</span>
+      <span style="color:var(--mu)">${r.total?.toLocaleString('ru')??'—'}</span>
+      <span style="color:var(--mu)">${r.approved?.toLocaleString('ru')??'—'}</span>
+      <span style="color:var(--mu)">${r.avg_income?'$'+Math.round(r.avg_income).toLocaleString('ru'):'—'}</span>
+      <span style="color:var(--mu)">${r.avg_credit_score??'—'}</span>
+      <span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="background:var(--bd);border-radius:100px;height:4px;flex:1;overflow:hidden">
+            <div style="height:100%;width:${Math.round(r.approval_rate/maxRate*100)}%;background:${r.approval_rate>=55?'var(--ac)':r.approval_rate>=45?'var(--a4)':'var(--a2)'};border-radius:100px"></div>
+          </div>
+          <span style="font-family:'JetBrains Mono';font-size:11px;color:${r.approval_rate>=55?'var(--ac)':r.approval_rate>=45?'var(--a4)':'var(--a2)'};flex-shrink:0">${r.approval_rate}%</span>
+        </div>
+      </span>
+    </div>`).join('');
+}
+
+// ── BATCH ──
+let batchFile=null;
+function handleDrop(e){e.preventDefault();document.getElementById('drop-zone').style.borderColor='var(--bd)';const f=e.dataTransfer.files[0];if(f)setBatchFile(f);}
+function setBatchFile(f){
+  batchFile=f;
+  document.getElementById('batch-info').textContent=`Файл: ${f.name} (${(f.size/1024).toFixed(1)} KB)`;
+  document.getElementById('btn-batch').disabled=false;
+  document.getElementById('batch-err').style.display='none';
+}
+async function runBatch(){
+  if(!batchFile)return;
+  document.getElementById('btn-batch').disabled=true;
+  document.getElementById('load-batch').style.display='';
+  document.getElementById('batch-result').innerHTML='';
+  const errEl=document.getElementById('batch-err');errEl.style.display='none';
+  try{
+    const fd=new FormData();fd.append('file',batchFile);
+    const r=await fetch(`${API}/batch/predict`,{method:'POST',credentials:'include',body:fd});
+    if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.detail||`HTTP ${r.status}`);}
+    const blob=await r.blob();
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download='batch_results.csv';a.click();
+    document.getElementById('batch-result').innerHTML=`<div style="background:rgba(79,255,176,.06);border:1px solid rgba(79,255,176,.2);border-radius:9px;padding:12px 16px;font-size:13px;color:var(--ac);margin-top:12px">✓ Файл обработан и скачан как batch_results.csv</div>`;
+  }catch(e){errEl.textContent='⚠ '+e.message;errEl.style.display='block';}
+  finally{document.getElementById('btn-batch').disabled=false;document.getElementById('load-batch').style.display='none';}
+}
+function dlSample(){
+  const csv='person_age,person_gender,person_education,person_income,person_emp_exp,person_home_ownership,loan_amnt,loan_intent,loan_int_rate,cb_person_cred_hist_length,credit_score,previous_loan_defaults_on_file\n35,male,Bachelor,60000,8,RENT,15000,PERSONAL,12.5,5,700,No\n28,female,Master,42000,3,OWN,8000,EDUCATION,10.2,3,620,No\n52,male,Doctorate,95000,20,MORTGAGE,30000,HOMEIMPROVEMENT,9.8,15,780,No';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='sample_input.csv';a.click();
+}
+
+// ── SCENARIO ──
+const SC_CFG={
+  loan_amnt:    {min:500,  max:50000,steps:24,fmt:v=>'$'+Math.round(v).toLocaleString('ru')},
+  loan_int_rate:{min:5,    max:30,   steps:20,fmt:v=>v.toFixed(1)+'%'},
+  credit_score: {min:300,  max:850,  steps:22,fmt:v=>Math.round(v).toString()},
+  person_emp_exp:{min:0,   max:30,   steps:16,fmt:v=>Math.round(v)+' лет'},
+};
+let scTimer=null,scChart=null;
+function schedSc(){clearTimeout(scTimer);updScLabels();scTimer=setTimeout(runSc,700);}
+function updScLabels(){
+  const f=document.getElementById('sc-field')?.value;const cfg=SC_CFG[f];if(!cfg)return;
+  const mnP=parseInt(document.getElementById('sc-min')?.value||10);
+  const mxP=parseInt(document.getElementById('sc-max')?.value||90);
+  const mnV=cfg.min+(cfg.max-cfg.min)*mnP/100;
+  const mxV=cfg.min+(cfg.max-cfg.min)*mxP/100;
+  document.getElementById('sc-min-lbl').textContent=cfg.fmt(mnV);
+  document.getElementById('sc-max-lbl').textContent=cfg.fmt(mxV);
+}
+async function runSc(){
+  const f=document.getElementById('sc-field')?.value;const cfg=SC_CFG[f];if(!cfg)return;
+  const mnP=parseInt(document.getElementById('sc-min')?.value||10);
+  const mxP=parseInt(document.getElementById('sc-max')?.value||90);
+  if(mnP>=mxP)return;
+  const mnV=cfg.min+(cfg.max-cfg.min)*mnP/100;
+  const mxV=cfg.min+(cfg.max-cfg.min)*mxP/100;
+  const vals=Array.from({length:cfg.steps},(_,i)=>mnV+(mxV-mnV)*i/(cfg.steps-1));
+  const base_data={
+    person_income:parseFloat(document.getElementById('sc-inc')?.value||60000),
+    credit_score: parseFloat(document.getElementById('sc-score')?.value||650),
+    person_age:   parseFloat(document.getElementById('sc-age')?.value||35),
+    person_education:document.getElementById('sc-edu')?.value||'Bachelor',
+    person_home_ownership:'RENT',person_gender:'male',
+    previous_loan_defaults_on_file:'No',loan_intent:'PERSONAL',
+    cb_person_cred_hist_length:5,loan_amnt:15000,loan_int_rate:12,person_emp_exp:5,
+  };
+  document.getElementById('load-sc').style.display='';
+  document.getElementById('sc-chart-box').style.display='none';
+  try{
+    const r=await fetch(`${API}/scenario/sweep`,{method:'POST',credentials:'include',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({base_data,sweep_field:f,sweep_values:vals})});
+    const d=await r.json();if(d.detail)throw new Error(d.detail);
+    document.getElementById('sc-chart-box').style.display='';
+    document.getElementById('sc-title').childNodes[0].textContent=`Чувствительность: ${d.field_label} `;
+    const labels=d.results.map(p=>cfg.fmt(p.value));
+    const probs=d.results.map(p=>p.probability);
+    if(scChart)scChart.destroy();
+    scChart=new Chart(document.getElementById('ch-sc').getContext('2d'),{type:'line',
+      data:{labels,datasets:[{label:'Вероятность одобрения (%)',data:probs,
+        borderColor:'#4fffb0',backgroundColor:'rgba(79,255,176,.07)',borderWidth:2,
+        pointRadius:3,pointBackgroundColor:'#4fffb0',tension:.35,fill:true}]},
+      options:{responsive:true,animation:{duration:350},
+        scales:{x:{ticks:{color:'#6868a0',font:{size:9},maxRotation:40},grid:{color:'rgba(79,255,176,.04)'}},
+                 y:{min:0,max:100,ticks:{color:'#6868a0',font:{size:9},callback:v=>v+'%'},grid:{color:'rgba(79,255,176,.04)'}}},
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y.toFixed(1)+'%'}}}}});
+  }catch(e){console.error(e);}
+  finally{document.getElementById('load-sc').style.display='none';}
+}
+
+// ── ADMIN ──
+let dsRows=[],dsCols=[],dsTotal=0,dsOffset=0,dsSortCol=null,dsSortDir=1;
+function aTab(t){
+  ['ds','users','audit'].forEach(x=>{
+    document.getElementById(`atab-${x}-content`).style.display=x===t?'':'none';
+    const b=document.getElementById(`atab-${x}-btn`);
+    b.style.borderColor=x===t?'var(--ac)':'var(--bd)';b.style.color=x===t?'var(--ac)':'var(--mu)';
+  });
+  if(t==='users')loadUsers();
+  if(t==='audit')loadAudit();
+}
+async function dsInit(){
+  if(dsRows.length)return;
+  await dsLoad(0);
+}
+async function dsLoad(offset){
+  document.getElementById('ds-meta').textContent='⏳ Загружаем...';
+  try{
+    const r=await fetch(`${API}/admin/dataset?offset=${offset}&limit=30`,{credentials:'include'});
+    if(r.status===403){document.getElementById('ds-meta').textContent='Доступ запрещён';return;}
+    if(!r.ok){
+      let d='';try{d=(await r.json()).detail;}catch{}
+      if(r.status===503){const st=await fetch(`${API}/admin/dataset/status`,{credentials:'include'}).then(x=>x.json()).catch(()=>({}));document.getElementById('ds-meta').textContent='⚠ '+( st.error||d);}
+      else document.getElementById('ds-meta').textContent='⚠ Ошибка: '+d;
+      return;
+    }
+    const d=await r.json();
+    dsTotal=d.total;dsCols=d.columns;dsOffset=offset+d.rows.length;
+    if(offset===0){dsRows=d.rows;buildDsHead(d.columns);}else dsRows=dsRows.concat(d.rows);
+    document.getElementById('ds-meta').textContent=`Показано ${dsRows.length} из ${dsTotal.toLocaleString('ru')}`;
+    document.getElementById('btn-more').disabled=(dsOffset>=dsTotal);
+    dsFilter();
+  }catch(e){document.getElementById('ds-meta').textContent='⚠ '+e.message;}
+}
+function buildDsHead(cols){
+  document.getElementById('ds-head').innerHTML='<tr>'+cols.map((c,i)=>
+    `<th onclick="dsSort(${i})" style="background:var(--s2);padding:9px 10px;text-align:left;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);cursor:pointer;white-space:nowrap;border-bottom:1px solid var(--bd)">${c} ${dsSortCol===i?(dsSortDir===1?'↑':'↓'):'↕'}</th>`
+  ).join('')+'</tr>';
+}
+async function dsLoadMore(){await dsLoad(dsOffset);}
+function dsSort(i){if(dsSortCol===i)dsSortDir*=-1;else{dsSortCol=i;dsSortDir=1;}buildDsHead(dsCols);dsFilter();}
+function dsFilter(){
+  const txt=document.getElementById('ds-search')?.value.toLowerCase()||'';
+  const st=document.getElementById('ds-status')?.value||'';
+  const stIdx=dsCols.findIndex(c=>c.toLowerCase().includes('loan_status')||c.toLowerCase().includes('approval'));
+  let rows=dsRows.filter(r=>{
+    if(st!==''&&stIdx>=0&&String(r[stIdx])!==st)return false;
+    if(txt)return r.some(v=>String(v??'').toLowerCase().includes(txt));
+    return true;
+  });
+  if(dsSortCol!==null)rows=[...rows].sort((a,b)=>{
+    const av=a[dsSortCol],bv=b[dsSortCol];
+    return(typeof av==='number'&&typeof bv==='number'?av-bv:String(av).localeCompare(String(bv)))*dsSortDir;
+  });
+  document.getElementById('ds-body').innerHTML=rows.map(r=>'<tr>'+r.map((v,ci)=>{
+    if(ci===stIdx){const s=String(v);return`<td style="padding:8px 10px">${(s==='1'||s==='approved')?'<span style="color:var(--ac);font-size:10px;background:rgba(79,255,176,.08);padding:2px 7px;border-radius:5px">✓ Одобрен</span>':'<span style="color:var(--a2);font-size:10px;background:rgba(255,79,123,.08);padding:2px 7px;border-radius:5px">✗ Отказ</span>'}</td>`;}
+    return`<td style="padding:8px 10px;color:var(--tx);white-space:nowrap">${v??'—'}</td>`;
+  }).join('')+'</tr>').join('');
+}
+async function loadUsers(){
+  const r=await fetch(`${API}/admin/users`,{credentials:'include'}).then(x=>x.json()).catch(()=>({users:[]}));
+  document.getElementById('users-list').innerHTML=`<div class="card">`+(r.users||[]).map(u=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bd);font-size:13px;gap:12px">
+      <span style="font-family:'JetBrains Mono';font-size:12px;flex:1">${u.login}</span>
+      <span style="${u.is_admin?'color:var(--ac)':'color:var(--mu)'};font-size:11px">${u.is_admin?'Admin':'User'}</span>
+      <select onchange="setRole(${u.id},this.value)" style="background:var(--s2);border:1px solid var(--bd);border-radius:7px;color:var(--tx);font-size:11px;padding:4px 8px;cursor:pointer">
+        <option value="operator"${u.role==='operator'?' selected':''}>Оператор</option>
+        <option value="analyst"${u.role==='analyst'?' selected':''}>Аналитик</option>
+        <option value="manager"${u.role==='manager'?' selected':''}>Руководитель</option>
+      </select>
+    </div>`).join('')+`</div>`;
+}
+async function setRole(uid,role){await fetch(`${API}/admin/users/role`,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid,role})});}
+async function loadAudit(){
+  const r=await fetch(`${API}/admin/audit`,{credentials:'include'}).then(x=>x.json()).catch(()=>({logs:[]}));
+  document.getElementById('audit-list').innerHTML=`<div class="card">`+(r.logs||[]).map(l=>`
+    <div style="display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:12px">
+      <span style="font-family:'JetBrains Mono';font-size:10px;color:var(--mu);flex-shrink:0">${l.created_at}</span>
+      <span style="color:var(--mu);flex-shrink:0">${l.login}</span>
+      <span style="color:var(--a3)">${l.action}</span>
+      <span style="color:var(--tx);opacity:.7">${l.detail||''}</span>
+    </div>`).join('')+`</div>`;
+}
+
+// ── INIT ──
+initAuth();
+loadMeta();
+</script>
+</body>
+</html>

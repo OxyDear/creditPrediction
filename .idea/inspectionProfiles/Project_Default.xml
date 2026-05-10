@@ -1,0 +1,66 @@
+<component name="InspectionProjectProfileManager">
+  <profile version="1.0">
+    <option name="myName" value="Project Default" />
+    <inspection_tool class="PyPackageRequirementsInspection" enabled="true" level="WARNING" enabled_by_default="true">
+      <option name="ignoredPackages">
+        <list>
+          <option value="respx" />
+          <option value="traitlets" />
+          <option value="dotenv" />
+          <option value="gspread" />
+          <option value="gcsa" />
+          <option value="pydrive2" />
+          <option value="icalendar" />
+          <option value="fastapi" />
+          <option value="uvicorn" />
+          <option value="apscheduler" />
+          <option value="SQLAlchemy" />
+          <option value="requests" />
+          <option value="google-auth" />
+          <option value="backoff" />
+          <option value="openpyxl" />
+          <option value="langgraph" />
+          <option value="aiogram" />
+          <option value="cachetools" />
+          <option value="telethon" />
+          <option value="opentelemetry-sdk" />
+          <option value="deprecated" />
+          <option value="opentelemetry-exporter-otlp" />
+          <option value="opentelemetry-instrumentation-fastapi" />
+          <option value="opentelemetry-instrumentation-requests" />
+          <option value="opentelemetry-instrumentation-logging" />
+          <option value="slowapi" />
+          <option value="openai" />
+          <option value="httpx" />
+          <option value="pydantic-settings" />
+          <option value="tenacity" />
+          <option value="tiktoken" />
+          <option value="duckdb" />
+          <option value="pypdfium2" />
+          <option value="jinja2" />
+          <option value="weasyprint" />
+          <option value="pandas" />
+        </list>
+      </option>
+    </inspection_tool>
+    <inspection_tool class="PyPep8NamingInspection" enabled="true" level="WEAK WARNING" enabled_by_default="true">
+      <option name="ignoredErrors">
+        <list>
+          <option value="N802" />
+        </list>
+      </option>
+    </inspection_tool>
+    <inspection_tool class="PyUnresolvedReferencesInspection" enabled="true" level="WARNING" enabled_by_default="true">
+      <option name="ignoredIdentifiers">
+        <list>
+          <option value="list.*" />
+        </list>
+      </option>
+    </inspection_tool>
+    <inspection_tool class="SpellCheckingInspection" enabled="true" level="INFORMATION" enabled_by_default="true" editorAttributes="INFORMATION_ATTRIBUTES">
+      <option name="processCode" value="true" />
+      <option name="processLiterals" value="true" />
+      <option name="processComments" value="true" />
+    </inspection_tool>
+  </profile>
+</component>

@@ -1,0 +1,140 @@
+{
+  "target_col": "loan_status",
+  "feature_columns": [
+    "person_age",
+    "person_gender",
+    "person_education",
+    "person_income",
+    "person_emp_exp",
+    "person_home_ownership",
+    "loan_amnt",
+    "loan_intent",
+    "loan_int_rate",
+    "loan_percent_income",
+    "cb_person_cred_hist_length",
+    "credit_score",
+    "previous_loan_defaults_on_file"
+  ],
+  "cat_cols": [
+    "person_gender",
+    "person_education",
+    "person_home_ownership",
+    "loan_intent",
+    "previous_loan_defaults_on_file"
+  ],
+  "num_cols": [
+    "person_age",
+    "person_income",
+    "person_emp_exp",
+    "loan_amnt",
+    "loan_int_rate",
+    "loan_percent_income",
+    "cb_person_cred_hist_length",
+    "credit_score"
+  ],
+  "label_maps": {
+    "person_gender": {
+      "female": 0,
+      "male": 1
+    },
+    "person_education": {
+      "Associate": 0,
+      "Bachelor": 1,
+      "Doctorate": 2,
+      "High School": 3,
+      "Master": 4
+    },
+    "person_home_ownership": {
+      "MORTGAGE": 0,
+      "OTHER": 1,
+      "OWN": 2,
+      "RENT": 3
+    },
+    "loan_intent": {
+      "DEBTCONSOLIDATION": 0,
+      "EDUCATION": 1,
+      "HOMEIMPROVEMENT": 2,
+      "MEDICAL": 3,
+      "PERSONAL": 4,
+      "VENTURE": 5
+    },
+    "previous_loan_defaults_on_file": {
+      "No": 0,
+      "Yes": 1
+    }
+  },
+  "num_stats": {
+    "person_age": {
+      "min": 20.0,
+      "max": 144.0,
+      "mean": 27.76417777777778,
+      "median": 26.0,
+      "std": 6.045108211348622
+    },
+    "person_income": {
+      "min": 8000.0,
+      "max": 7200766.0,
+      "mean": 80319.05322222222,
+      "median": 67048.0,
+      "std": 80422.49863189556
+    },
+    "person_emp_exp": {
+      "min": 0.0,
+      "max": 125.0,
+      "mean": 5.410333333333333,
+      "median": 4.0,
+      "std": 6.063532086575209
+    },
+    "loan_amnt": {
+      "min": 500.0,
+      "max": 35000.0,
+      "mean": 9583.157555555556,
+      "median": 8000.0,
+      "std": 6314.8866905411405
+    },
+    "loan_int_rate": {
+      "min": 5.42,
+      "max": 20.0,
+      "mean": 11.006605777777779,
+      "median": 11.01,
+      "std": 2.9788082802254734
+    },
+    "loan_percent_income": {
+      "min": 0.0,
+      "max": 0.66,
+      "mean": 0.1397248888888889,
+      "median": 0.12,
+      "std": 0.08721230801403355
+    },
+    "cb_person_cred_hist_length": {
+      "min": 2.0,
+      "max": 30.0,
+      "mean": 5.8674888888888885,
+      "median": 4.0,
+      "std": 3.8797018451620433
+    },
+    "credit_score": {
+      "min": 390.0,
+      "max": 850.0,
+      "mean": 632.6087555555556,
+      "median": 640.0,
+      "std": 50.435865000741984
+    }
+  },
+  "feature_importance": {
+    "previous_loan_defaults_on_file": 0.40692332334089343,
+    "loan_int_rate": 0.17768504648121786,
+    "loan_percent_income": 0.17594566332878628,
+    "person_income": 0.11663722628370785,
+    "person_home_ownership": 0.057426587604899666,
+    "loan_intent": 0.0284177049229517,
+    "credit_score": 0.02021436898337245,
+    "loan_amnt": 0.007071417305072696,
+    "person_age": 0.004566096351302697,
+    "cb_person_cred_hist_length": 0.0026573250577613494,
+    "person_emp_exp": 0.0017214883047676015,
+    "person_education": 0.00045061204869559067,
+    "person_gender": 0.00028313998657075593
+  },
+  "model_accuracy": 0.9781850000000001
+}
