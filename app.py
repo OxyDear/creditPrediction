@@ -124,9 +124,15 @@ def init_db():
             FOREIGN KEY(user_id) REFERENCES users(id)
         )
     """)
+    # Add role column if missing (migration)
+    try:
+        conn.execute("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'")
+        conn.commit()
+    except Exception:
+        pass  # column already exists
     if not conn.execute("SELECT id FROM users WHERE login='admin'").fetchone():
         conn.execute(
-            "INSERT INTO users (login, password, is_admin) VALUES (?,?,1)",
+            "INSERT INTO users (login, password, is_admin, role) VALUES (?,?,1,'operator')",
             ("admin", hashlib.sha256(b"admin123").hexdigest())
         )
     conn.commit()
@@ -188,7 +194,7 @@ def register(req: AuthReq):
     uid = conn.execute("SELECT id FROM users WHERE login=?", (req.login,)).fetchone()["id"]
     conn.close()
     token = create_session(uid)
-    r = JSONResponse({"ok": True, "login": req.login, "is_admin": False})
+    r = JSONResponse({"ok": True, "login": req.login, "is_admin": False, "role": "user"})
     r.set_cookie("session", token, httponly=True, samesite="lax", max_age=86400*7)
     return r
 
@@ -201,7 +207,7 @@ def do_login(req: AuthReq):
     if not row or row["password"] != pw:
         raise HTTPException(401, "Неверный логин или пароль")
     token = create_session(row["id"])
-    r = JSONResponse({"ok": True, "login": row["login"], "is_admin": bool(row["is_admin"])})
+    r = JSONResponse({"ok": True, "login": row["login"], "is_admin": bool(row["is_admin"]), "role": row["role"] or "user"})
     r.set_cookie("session", token, httponly=True, samesite="lax", max_age=86400*7)
     return r
 
@@ -220,7 +226,10 @@ def me(session: str | None = Cookie(default=None)):
     user = get_user_by_token(session)
     if not user:
         return {"logged_in": False}
-    return {"logged_in": True, "login": user["login"], "is_admin": bool(user["is_admin"])}
+    conn2 = get_db()
+    urow = conn2.execute("SELECT role FROM users WHERE id=?", (user["id"],)).fetchone()
+    conn2.close()
+    return {"logged_in": True, "login": user["login"], "is_admin": bool(user["is_admin"]), "role": urow["role"] if urow else "user"}
 
 # ── Мета формы ───────────────────────────────
 
@@ -850,14 +859,24 @@ def list_users(session: str | None = Cookie(default=None)):
 
 class UpdateRoleReq(BaseModel):
     user_id: int
-    role: str  # operator | analyst | manager
+    role: str  # operator | user
 
 @app.post("/admin/users/role")
 def update_role(req: UpdateRoleReq, session: str | None = Cookie(default=None)):
     user = get_user_by_token(session)
     if not user or not user["is_admin"]:
         raise HTTPException(403, "Доступ запрещён")
+    if req.role not in ("operator", "user"):
+        raise HTTPException(400, "Допустимые роли: operator, user")
+    # Защита: нельзя изменить роль самому себе или другому администратору
     conn = get_db()
+    target = conn.execute("SELECT is_admin FROM users WHERE id=?", (req.user_id,)).fetchone()
+    if not target:
+        conn.close()
+        raise HTTPException(404, "Пользователь не найден")
+    if target["is_admin"]:
+        conn.close()
+        raise HTTPException(400, "Нельзя изменить роль администратора")
     conn.execute("UPDATE users SET role=? WHERE id=?", (req.role, req.user_id))
     conn.commit()
     conn.close()

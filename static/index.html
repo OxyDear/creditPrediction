@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>АСУ — Кредитный анализ населения РБ</title>
+<title>creditPred</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
@@ -24,8 +24,7 @@ nav{position:relative;z-index:50;flex-shrink:0;height:52px;display:flex;align-it
 .nb:hover{border-color:var(--ac);color:var(--ac)}.nb.p{background:var(--ac);border-color:var(--ac);color:#0a0a0f;font-weight:600}.nb.p:hover{opacity:.9}
 #app{position:relative;z-index:1;flex:1;overflow-y:auto}
 .page{display:none;max-width:1060px;margin:0 auto;padding:28px 20px 56px}.page.active{display:block}
-.ph{margin-bottom:24px}.ph .tag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin-bottom:7px;display:flex;align-items:center;gap:7px}
-.ph .tag::before{content:'';width:12px;height:1px;background:var(--mu)}
+.ph{margin-bottom:24px}
 .ph h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(36px,5.5vw,62px);letter-spacing:.04em;line-height:.92;background:linear-gradient(135deg,#fff 30%,var(--ac));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 .ph p{color:var(--mu);font-size:13px;font-weight:300;margin-top:7px;max-width:500px;line-height:1.6}
 .card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:20px}
@@ -112,12 +111,12 @@ select option{background:var(--s2)}.hint{font-size:10px;color:var(--mu);font-fam
 </head>
 <body>
 <nav>
-  <div class="logo" onclick="go('home')">АСУ · РБ</div>
+  <div class="logo" onclick="go('home')">creditPred</div>
   <div class="nls">
     <div class="nl active" data-p="home"      onclick="go('home')">      <span class="dot"></span>Оценка заявки</div>
-    <div class="nl"        data-p="citizen"   onclick="go('citizen')">   <span class="dot"></span>Паспорт жителя</div>
+    <div class="nl auth-only" data-p="citizen" onclick="go('citizen')">   <span class="dot"></span>Паспорт жителя</div>
     <div class="nl"        data-p="analytics" onclick="go('analytics')"> <span class="dot"></span>Аналитика</div>
-    <div class="nl"        data-p="map"       onclick="go('map')">       <span class="dot"></span>Карта РБ</div>
+    <div class="nl auth-only" data-p="map"     onclick="go('map')">       <span class="dot"></span>Регионы РБ</div>
     <div class="nl"        data-p="batch"     onclick="go('batch')">     <span class="dot"></span>Пакетная оценка</div>
     <div class="nl"        data-p="scenario"  onclick="go('scenario')">  <span class="dot"></span>Сценарии</div>
     <div class="nl admin-only" data-p="admin" onclick="go('admin')" style="display:none"><span class="dot"></span>Админ</div>
@@ -128,7 +127,7 @@ select option{background:var(--s2)}.hint{font-size:10px;color:var(--mu);font-fam
 
 <!-- PAGE: ОЦЕНКА ЗАЯВКИ -->
 <div class="page active" id="page-home">
-<div class="ph"><div class="tag">Модуль 1 · Кредитный анализ</div><h1>ОЦЕНКА<br>ЗАЯВКИ</h1><p>ML-модель оценивает вероятность одобрения и подсказывает, что можно улучшить.</p></div>
+<div class="ph"><h1>ОЦЕНКА<br>ЗАЯВКИ</h1><p>ML-модель оценивает вероятность одобрения и подсказывает, что можно улучшить.</p></div>
 <div class="card">
   <div class="ct">Данные заявителя</div>
   <div class="fg" id="fields-grid"></div>
@@ -142,7 +141,7 @@ select option{background:var(--s2)}.hint{font-size:10px;color:var(--mu);font-fam
 
 <!-- PAGE: ПАСПОРТ ЖИТЕЛЯ -->
 <div class="page" id="page-citizen">
-<div class="ph"><div class="tag">Модуль 2 · Профиль гражданина</div><h1>ПАСПОРТ<br>ЖИТЕЛЯ</h1><p>Просмотр данных конкретного жителя из датасета, его финансовый профиль и прогноз.</p></div>
+<div class="ph"><h1>ПАСПОРТ<br>ЖИТЕЛЯ</h1><p>Просмотр данных конкретного жителя из датасета, его финансовый профиль и прогноз.</p></div>
 <div class="card" style="margin-bottom:14px">
   <div style="display:flex;gap:10px;align-items:flex-end">
     <div class="field" style="flex:1"><label>ID жителя (0 — всего записей в датасете)</label>
@@ -156,7 +155,7 @@ select option{background:var(--s2)}.hint{font-size:10px;color:var(--mu);font-fam
 
 <!-- PAGE: АНАЛИТИКА -->
 <div class="page" id="page-analytics">
-<div class="ph"><div class="tag">Модуль 3 · Демографическая аналитика · Беларусь</div><h1>АНАЛИТИКА<br>НАСЕЛЕНИЯ</h1><p>Статистика кредитования по регионам Республики Беларусь.</p></div>
+<div class="ph"><h1>АНАЛИТИКА<br>НАСЕЛЕНИЯ</h1><p>Статистика кредитования по регионам Республики Беларусь.</p></div>
 <div style="display:none" id="load-an"><div class="spinner"></div></div>
 <div id="an-content" style="display:none">
   <div class="g4" id="an-chips" style="margin-bottom:16px"></div>
@@ -173,7 +172,7 @@ select option{background:var(--s2)}.hint{font-size:10px;color:var(--mu);font-fam
 
 <!-- PAGE: РЕГИОНЫ РБ -->
 <div class="page" id="page-map">
-<div class="ph"><div class="tag">Модуль 4 · Статистика регионов · Беларусь</div><h1>РЕГИОНЫ<br>БЕЛАРУСИ</h1><p>Статистика кредитования по областям и районам Республики Беларусь.</p></div>
+<div class="ph"><h1>РЕГИОНЫ<br>БЕЛАРУСИ</h1><p>Статистика кредитования по областям и районам Республики Беларусь.</p></div>
 <div style="display:none" id="load-map"><div class="spinner"></div></div>
 <div id="map-content" style="display:none">
   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
@@ -189,7 +188,7 @@ select option{background:var(--s2)}.hint{font-size:10px;color:var(--mu);font-fam
 
 <!-- PAGE: ПАКЕТНАЯ ОЦЕНКА -->
 <div class="page" id="page-batch">
-<div class="ph"><div class="tag">Модуль 5 · Пакетная оценка</div><h1>ПАКЕТНЫЙ<br>АНАЛИЗ</h1><p>Загрузите CSV — система оценит каждую строку и вернёт файл с вероятностями.</p></div>
+<div class="ph"><h1>ПАКЕТНЫЙ<br>АНАЛИЗ</h1><p>Загрузите CSV — система оценит каждую строку и вернёт файл с вероятностями.</p></div>
 <div class="card" style="margin-bottom:14px">
   <div class="ct">Загрузка файла</div>
   <div id="drop-zone" style="border:2px dashed var(--bd);border-radius:10px;padding:32px;text-align:center;cursor:pointer;transition:border-color .2s"
@@ -215,7 +214,7 @@ select option{background:var(--s2)}.hint{font-size:10px;color:var(--mu);font-fam
 
 <!-- PAGE: СЦЕНАРИИ -->
 <div class="page" id="page-scenario">
-<div class="ph"><div class="tag">Модуль 6 · Сценарное планирование</div><h1>ЧТО<br>ЕСЛИ?</h1><p>Меняйте один параметр ползунком — смотрите, как меняется вероятность одобрения.</p></div>
+<div class="ph"><h1>ЧТО<br>ЕСЛИ?</h1><p>Меняйте один параметр ползунком — смотрите, как меняется вероятность одобрения.</p></div>
 <div class="g2" style="margin-bottom:16px">
   <div class="card">
     <div class="ct">Базовый профиль</div>
@@ -261,7 +260,7 @@ select option{background:var(--s2)}.hint{font-size:10px;color:var(--mu);font-fam
 
 <!-- PAGE: АДМИНИСТРИРОВАНИЕ -->
 <div class="page" id="page-admin">
-<div class="ph"><div class="tag">Только для администратора</div><h1>ПАНЕЛЬ<br>УПРАВЛЕНИЯ</h1></div>
+<div class="ph"><h1>ПАНЕЛЬ<br>УПРАВЛЕНИЯ</h1></div>
 <div style="display:flex;gap:8px;margin-bottom:16px">
   <button class="btn" id="atab-ds-btn"    onclick="aTab('ds')"    style="border-color:var(--ac);color:var(--ac)">Датасет</button>
   <button class="btn" id="atab-users-btn" onclick="aTab('users')">Пользователи</button>
@@ -270,7 +269,7 @@ select option{background:var(--s2)}.hint{font-size:10px;color:var(--mu);font-fam
 <div id="atab-ds-content">
   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px">
     <div style="display:flex;gap:8px">
-      <input id="ds-search" placeholder="Поиск..." type="text" style="width:170px;font-size:12px;padding:7px 10px" oninput="dsFilter()"/>
+      <input id="ds-search" placeholder="id=42  income=60000  No" type="text" style="width:220px;font-size:12px;padding:7px 10px;font-family:'JetBrains Mono',monospace" oninput="dsFilter()"/>
       <select id="ds-status" onchange="dsFilter()" style="font-size:12px;padding:7px 10px;width:120px">
         <option value="">Все статусы</option><option value="1">Одобрен</option><option value="0">Отказ</option>
       </select>
@@ -331,13 +330,16 @@ async function initAuth(){
 function renderNav(){
   const nr=document.getElementById('nav-r');
   if(user?.logged_in){
-    nr.innerHTML=`<span class="nu">${user.login}</span><button class="nb" onclick="doLogout()">Выйти</button>`;
-    document.querySelectorAll('.admin-only').forEach(e=>e.style.display=user.is_admin?'':'none');
-    document.querySelectorAll('[data-p="admin"]').forEach(e=>e.style.display=user.is_admin?'':'none');
+    const roleLbl=user.is_admin?'Admin':(user.role==='operator'?'Оператор':'Пользователь');
+    nr.innerHTML=`<span class="nu">${user.login} <span style="color:var(--a3);font-size:10px">[${roleLbl}]</span></span><button class="nb" onclick="doLogout()">Выйти</button>`;
+    // auth-only tabs visible for all logged-in
+    document.querySelectorAll('.auth-only').forEach(e=>e.style.display='');
+    // admin-only tabs only for admin
+    document.querySelectorAll('.admin-only,[data-p="admin"]').forEach(e=>e.style.display=user.is_admin?'':'none');
   }else{
     nr.innerHTML=`<button class="nb p" onclick="openMod()">Войти</button>`;
-    document.querySelectorAll('.admin-only').forEach(e=>e.style.display='none');
-    document.querySelectorAll('[data-p="admin"]').forEach(e=>e.style.display='none');
+    document.querySelectorAll('.auth-only').forEach(e=>e.style.display='none');
+    document.querySelectorAll('.admin-only,[data-p="admin"]').forEach(e=>e.style.display='none');
   }
 }
 function openMod(){document.getElementById('mov').classList.add('open');}
@@ -735,13 +737,34 @@ function buildDsHead(cols){
 }
 async function dsLoadMore(){await dsLoad(dsOffset);}
 function dsSort(i){if(dsSortCol===i)dsSortDir*=-1;else{dsSortCol=i;dsSortDir=1;}buildDsHead(dsCols);dsFilter();}
+function parseSearch(raw){
+  // Parse "col=val col2=val2" or plain text
+  const pairs=[];const rest=[];
+  raw.trim().split(/\s+/).forEach(tok=>{
+    const m=tok.match(/^([\w_]+)=(.+)$/);
+    if(m)pairs.push({col:m[1].toLowerCase(),val:m[2].toLowerCase()});
+    else if(tok)rest.push(tok.toLowerCase());
+  });
+  return{pairs,rest};
+}
 function dsFilter(){
-  const txt=document.getElementById('ds-search')?.value.toLowerCase()||'';
+  const raw=document.getElementById('ds-search')?.value||'';
+  const{pairs,rest}=parseSearch(raw);
   const st=document.getElementById('ds-status')?.value||'';
   const stIdx=dsCols.findIndex(c=>c.toLowerCase().includes('loan_status')||c.toLowerCase().includes('approval'));
   let rows=dsRows.filter(r=>{
     if(st!==''&&stIdx>=0&&String(r[stIdx])!==st)return false;
-    if(txt)return r.some(v=>String(v??'').toLowerCase().includes(txt));
+    // column=value filters
+    for(const{col,val} of pairs){
+      const ci=dsCols.findIndex(c=>c.toLowerCase()===col||c.toLowerCase().startsWith(col));
+      if(ci<0)return false;
+      if(!String(r[ci]??'').toLowerCase().includes(val))return false;
+    }
+    // plain text search across all columns
+    if(rest.length){
+      const ok=rest.every(t=>r.some(v=>String(v??'').toLowerCase().includes(t)));
+      if(!ok)return false;
+    }
     return true;
   });
   if(dsSortCol!==null)rows=[...rows].sort((a,b)=>{
@@ -759,14 +782,23 @@ async function loadUsers(){
     <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bd);font-size:13px;gap:12px">
       <span style="font-family:'JetBrains Mono';font-size:12px;flex:1">${u.login}</span>
       <span style="${u.is_admin?'color:var(--ac)':'color:var(--mu)'};font-size:11px">${u.is_admin?'Admin':'User'}</span>
-      <select onchange="setRole(${u.id},this.value)" style="background:var(--s2);border:1px solid var(--bd);border-radius:7px;color:var(--tx);font-size:11px;padding:4px 8px;cursor:pointer">
-        <option value="operator"${u.role==='operator'?' selected':''}>Оператор</option>
-        <option value="analyst"${u.role==='analyst'?' selected':''}>Аналитик</option>
-        <option value="manager"${u.role==='manager'?' selected':''}>Руководитель</option>
+      <select onchange="setRole(${u.id},this.value,this)" style="background:var(--s2);border:1px solid var(--bd);border-radius:7px;color:var(--tx);font-size:11px;padding:4px 8px;cursor:pointer">
+        <option value="operator"${u.role==='operator'||!u.role?' selected':''}>Оператор</option>
+        <option value="user"${u.role==='user'?' selected':''}>Пользователь</option>
       </select>
     </div>`).join('')+`</div>`;
 }
-async function setRole(uid,role){await fetch(`${API}/admin/users/role`,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid,role})});}
+async function setRole(uid,role,selectEl){
+  selectEl.disabled=true;
+  try{
+    const r=await fetch(`${API}/admin/users/role`,{method:'POST',credentials:'include',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid,role})});
+    if(r.ok){
+      selectEl.style.borderColor='var(--ac)';
+      setTimeout(()=>{selectEl.style.borderColor='var(--bd)';selectEl.disabled=false;},800);
+    }else{selectEl.disabled=false;}
+  }catch{selectEl.disabled=false;}
+}
 async function loadAudit(){
   const r=await fetch(`${API}/admin/audit`,{credentials:'include'}).then(x=>x.json()).catch(()=>({logs:[]}));
   document.getElementById('audit-list').innerHTML=`<div class="card">`+(r.logs||[]).map(l=>`
@@ -779,6 +811,8 @@ async function loadAudit(){
 }
 
 // ── INIT ──
+// Hide protected tabs until auth confirmed
+document.querySelectorAll('.auth-only,.admin-only,[data-p="admin"]').forEach(e=>e.style.display='none');
 initAuth();
 loadMeta();
 </script>
